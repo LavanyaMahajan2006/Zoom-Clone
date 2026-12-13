@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://zoom-clone-ida7.onrender.com";
 
 interface Meeting {
   meeting_id: string;

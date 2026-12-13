@@ -9,7 +9,7 @@ import {
 } from "react";
 import Peer from "simple-peer";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://zoom-clone-ida7.onrender.com";
 
 type Participant = {
   id: number;
@@ -226,7 +226,7 @@ export default function MeetingRoom() {
       window.location.protocol === "https:" ? "wss:" : "ws:";
 
     const socket = new WebSocket(
-      `${protocol}//127.0.0.1:8000/ws/${meetingId}`
+      `${protocol}//zoom-clone-ida7.onrender.com/ws/${meetingId}`
     );
 
     socketRef.current = socket;
@@ -431,7 +431,7 @@ export default function MeetingRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meetingId]);
 
-  // MICROPHONE: controls the audio you send to others.
+  // MICROPHONE
   const toggleMute = () => {
     const stream = cameraStreamRef.current;
     if (!stream) return;
@@ -445,7 +445,7 @@ export default function MeetingRoom() {
     setMuted(next);
   };
 
-  // SPEAKER: controls the audio you receive from others.
+  // SPEAKER
   const toggleSpeaker = () => {
     setSpeakerMuted((previous) => !previous);
   };

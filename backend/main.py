@@ -33,7 +33,6 @@ from models import Meeting, Participant, User
 
 Base.metadata.create_all(bind=engine)
 
-# Add columns to older databases if required
 with engine.connect() as connection:
 
     try:
@@ -61,11 +60,19 @@ with engine.connect() as connection:
 
 app = FastAPI(title="MeetSpace API")
 
+
+# ==================================================
+# CORS CONFIGURATION - PRODUCTION
+# ==================================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://zoom-clone-wine-kappa-40.vercel.app",
+        "https://zoom-clone-git-main-lavanyamahajan2006s-projects.vercel.app",
+        "https://zoom-clone-5dl1vkhdm-lavanyamahajan2006s-projects.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -363,7 +370,6 @@ class ConnectionManager:
 
         room = self.rooms.get(meeting_id, {})
 
-        # Notify everyone
         for websocket in list(room.values()):
 
             try:
@@ -374,7 +380,6 @@ class ConnectionManager:
             except Exception:
                 pass
 
-        # Remove room information
         self.rooms.pop(meeting_id, None)
 
         for key in list(self.peer_info.keys()):
@@ -382,7 +387,6 @@ class ConnectionManager:
             if key[0] == meeting_id:
                 self.peer_info.pop(key, None)
 
-        # Close all connections
         for websocket in list(room.values()):
 
             try:
@@ -492,7 +496,7 @@ def create_meeting(
         title=payload.get("title") or "Instant Meeting",
         description=payload.get("description", ""),
         host_name=payload.get("host_name") or "Host",
-        invite_link=f"http://localhost:3000/meeting/{meeting_id}",
+        invite_link=f"https://zoom-clone-wine-kappa-40.vercel.app/meeting/{meeting_id}",
         scheduled_time=scheduled_time,
         duration=payload.get("duration", 40),
         is_active=True,
@@ -503,7 +507,6 @@ def create_meeting(
     db.commit()
     db.refresh(meeting)
 
-    # Add host as first participant
     host = Participant(
         display_name=meeting.host_name,
         meeting_id=meeting.id,
@@ -722,10 +725,6 @@ async def websocket_endpoint(
 
             event_type = data.get("type")
 
-            # --------------------------------------
-            # JOIN
-            # --------------------------------------
-
             if event_type == "join":
 
                 if joined:
@@ -852,10 +851,6 @@ async def websocket_endpoint(
                     exclude=peer_id,
                 )
 
-            # --------------------------------------
-            # SIGNALING
-            # --------------------------------------
-
             elif event_type == "signal":
 
                 if not joined:
@@ -875,10 +870,6 @@ async def websocket_endpoint(
                         "signal": data.get("signal"),
                     },
                 )
-
-            # --------------------------------------
-            # CHAT MESSAGE
-            # --------------------------------------
 
             elif event_type == "chat-message":
 
@@ -909,10 +900,6 @@ async def websocket_endpoint(
                     },
                 )
 
-            # --------------------------------------
-            # MUTE ALL - HOST ONLY
-            # --------------------------------------
-
             elif event_type == "mute-all":
 
                 if not joined:
@@ -938,10 +925,6 @@ async def websocket_endpoint(
                     },
                     exclude=peer_id,
                 )
-
-            # --------------------------------------
-            # REMOVE PARTICIPANT - HOST ONLY
-            # --------------------------------------
 
             elif event_type == "remove-participant":
 
@@ -993,7 +976,6 @@ async def websocket_endpoint(
                     },
                 )
 
-                # Delete participant from database
                 if target_participant_id:
 
                     target_participant = db.query(
@@ -1030,10 +1012,6 @@ async def websocket_endpoint(
                     "type": "participant-removed",
                     "participantId": target_participant_id,
                 })
-
-            # --------------------------------------
-            # END MEETING - HOST ONLY
-            # --------------------------------------
 
             elif event_type == "end-meeting":
 
